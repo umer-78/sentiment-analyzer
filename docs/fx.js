@@ -33,12 +33,35 @@ function cursor() {
   document.addEventListener('pointerleave', () => glow.classList.remove('on'));
 }
 
+// fx-world: a cue from the full-screen hero down to the tool, and the gold world's title in two voices
+function world(h, title) {
+  const after = [...document.querySelectorAll('section, .card')].find((el) => !h.contains(el) && (h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+  if (after && !h.querySelector('.fx-cue')) {
+    if (!after.id) after.id = 'try';
+    const cue = document.createElement('a');
+    cue.className = 'fx-cue';
+    cue.href = `#${after.id}`;
+    cue.textContent = 'Try it';
+    h.appendChild(cue);
+  }
+  if (doc.dataset.world === 'luxe' && title && !title.querySelector('em')) {
+    const words = title.textContent.trim().split(/\s+/);
+    if (words.length > 1) {
+      const last = words.pop(), em = document.createElement('em');
+      em.textContent = last;
+      title.textContent = `${words.join(' ')} `;
+      title.appendChild(em);
+    }
+  }
+}
+
 function hero() {
   const h = document.querySelector('header.fx-hero, header.top, .wrap > header, main > header, body > header');
   if (!h) return;
   h.classList.add('fx-hero');
   const title = h.querySelector('h1');
   if (title) title.classList.add('fx-title');
+  if (doc.dataset.world) world(h, title);
   h.querySelectorAll('.fx-stats b').forEach(ticker);
   h.querySelectorAll('.btn.primary, a.primary, button.primary').forEach((b) => b.classList.add('fx-shimmer'));
   const kind = doc.dataset.scene;
