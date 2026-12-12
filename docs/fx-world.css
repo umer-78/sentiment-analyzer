@@ -113,6 +113,11 @@ html[data-world] body header.fx-hero .fx-tags { margin-top: 10px; }
 html[data-world] body header.fx-hero .fx-tags span { background: transparent; border: 1px solid var(--w-line); color: var(--w-dim); }
 html[data-world] .site-crumb { position: absolute; top: 26px; left: var(--w-gutter); z-index: 6; color: var(--w-dim); }
 html[data-world] .fx-nav { --nav-bg: color-mix(in srgb, var(--w-bg) 72%, transparent); }
+/* a tool page (data-fx-compact) keeps a shorter stage, so the tool starts near the top */
+html[data-world][data-fx-compact] body header.fx-hero.fx-hero { min-height: clamp(320px, 50svh, 520px); padding: clamp(88px, 12vh, 128px) var(--w-gutter) clamp(40px, 7vh, 64px); }
+html[data-world][data-fx-compact] body header.fx-hero :is(h1, .fx-title) { font-size: clamp(42px, min(6.4vw, 10vh), 104px) !important; }
+html[data-world][data-fx-compact] .fx-cue { display: none; }
+
 /* a cue to the tool below */
 .fx-cue { position: absolute !important; z-index: 3 !important; left: 50%; bottom: clamp(18px, 4vh, 36px); transform: translateX(-50%); max-width: none !important;
   display: inline-flex; flex-direction: column; align-items: center; gap: 8px; color: var(--w-dim); text-decoration: none;
@@ -130,6 +135,7 @@ html[data-world][data-hero="center"] .fx-cue { display: none; }
   html[data-world] body header.fx-hero :is(.links, .actions, .fx-tags > div, .brand) { justify-content: flex-start !important; }
   html[data-world] body header.fx-hero { align-items: flex-start !important; text-align: left !important; }
   html[data-world][data-world] body header.fx-hero :is(h1, .fx-title) { font-size: clamp(40px, 12.5vw, 64px) !important; }
+  html[data-world][data-fx-compact] body header.fx-hero.fx-hero { min-height: 0; padding: 34svh 20px 40px; }
 }
 
 /* ---------- panels, controls and type, shared by every world ---------- */

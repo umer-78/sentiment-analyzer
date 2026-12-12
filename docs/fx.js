@@ -172,6 +172,7 @@ const linkOn = !doc.hasAttribute('data-fx-nolink');
 const stateKey = (el) => el.id || el.name;
 function writeLink() {
   if (!linkOn) return;
+  if (location.hash && !location.hash.startsWith('#fx=')) return; // the page's own hash (an anchor, its own route) is never overwritten
   try {
     const o = {};
     for (const el of document.querySelectorAll(CONTROL)) {
@@ -304,10 +305,10 @@ function dock() {
     const dark = isDark(), still = doc.classList.contains('fx-still');
     q('theme').innerHTML = dark ? ICON.sun : ICON.moon;
     q('theme').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    q('theme').title = `${dark ? 'Light' : 'Dark'} theme (T)`;
+    q('theme').title = `${dark ? 'Light' : 'Dark'} theme (Alt+T)`;
     q('motion').innerHTML = still ? ICON.play : ICON.pause;
     q('motion').setAttribute('aria-pressed', String(still));
-    q('motion').title = `${still ? 'Play' : 'Pause'} motion (M)`;
+    q('motion').title = `${still ? 'Play' : 'Pause'} motion (Alt+M)`;
     q('share').innerHTML = ICON.link;
     q('reset').innerHTML = ICON.reset;
     q('top').innerHTML = ICON.up;
@@ -325,10 +326,13 @@ function dock() {
     reset() { say(resetMessage(restore())); },
   };
   bar.addEventListener('click', (e) => { const b = e.target.closest('button[data-fx]'); if (b) act[b.dataset.fx](); });
+  // Alt+T switches the theme and Alt+M the motion (bare keys belong to the page: a game, a search box);
+  // inside the dock the bare keys work too. e.code, because Alt on a Mac turns e.key into another character.
   addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || /^(input|textarea|select)$/i.test(e.target.tagName) || e.target.isContentEditable) return;
-    if (e.key === 't' || e.key === 'T') act.theme();
-    else if (e.key === 'm' || e.key === 'M') act.motion();
+    const inDock = !!e.target.closest?.('.fx-dock');
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || (!e.altKey && !inDock) || /^(input|textarea|select)$/i.test(e.target.tagName) || e.target.isContentEditable) return;
+    if (e.code === 'KeyT') { e.preventDefault(); act.theme(); }
+    else if (e.code === 'KeyM') { e.preventDefault(); act.motion(); }
   });
   const showTop = () => q('top').classList.toggle('off', scrollY < 500);
   addEventListener('scroll', showTop, { passive: true });
