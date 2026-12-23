@@ -318,7 +318,9 @@ export function mount(host, kind = 'ml') {
     let r = null;
     for (const el of host.children) {
       if (el === box || getComputedStyle(el).position === 'absolute') continue;
-      const q = el.getBoundingClientRect();
+      const rg = document.createRange();   // the ink, not the block: a full-width row of tags only covers its tags
+      rg.selectNodeContents(el);
+      const q = rg.getBoundingClientRect();
       if (!q.width || !q.height) continue;
       r = r ? { l: Math.min(r.l, q.left), r: Math.max(r.r, q.right), t: Math.min(r.t, q.top), b: Math.max(r.b, q.bottom) } : { l: q.left, r: q.right, t: q.top, b: q.bottom };
     }
@@ -340,11 +342,18 @@ export function mount(host, kind = 'ml') {
     else if (q && (hero === 'band' || (world && hero === 'center'))) y1 = Math.min(h, q.t - c.top - 6);
     else if (q && hero === 'center' && !world) y0 = Math.max(0, q.b - c.top + 6);
     else if (q) x0 = Math.max(0, q.r - c.left + 20);
-    if (x1 - x0 < w * 0.3) { x0 = 0; x1 = w; }
-    if (y1 - y0 < h * 0.3) { y0 = 0; y1 = h; }
+    if (q && (x1 - x0 < w * 0.3 || y1 - y0 < h * 0.3)) {
+      // the planned side is too tight: take the roomiest strip beside the words rather than drawing over them
+      const L = q.l - c.left - 20, R = w - (q.r - c.left) - 20, T = q.t - c.top - 6, B = h - (q.b - c.top) - 6;
+      const strips = [[R * h, () => { x0 = w - R; x1 = w * 0.95; y0 = 0; y1 = h; }], [L * h, () => { x0 = w * 0.05; x1 = L; y0 = 0; y1 = h; }], [T * w, () => { x0 = 0; x1 = w; y0 = 0; y1 = T; }], [B * w, () => { x0 = 0; x1 = w; y0 = h - B; y1 = h; }]];
+      strips.sort((a, b) => b[0] - a[0]);
+      if (strips[0][0] > 0) strips[0][1]();
+    }
+    if (x1 - x0 < w * 0.12) { x0 = 0; x1 = w; }
+    if (y1 - y0 < h * 0.12) { y0 = 0; y1 = h; }
     const u = (2 * camera.position.z * half) / h;   // world units per canvas pixel where the scene stands
     const deep = 1.08 + size.z / (2 * camera.position.z);   // margin for tilt, plus near parts drawn larger
-    const s = Math.max(0.5, Math.min(world ? 1.9 : 1.35, ((x1 - x0) * u - 0.4) / (size.x * deep + 1e-3), ((y1 - y0) * u - 0.4) / (size.y * deep + 1e-3)));
+    const s = Math.max(0.3, Math.min(world ? 1.9 : 1.35, ((x1 - x0) * u - 0.4) / (size.x * deep + 1e-3), ((y1 - y0) * u - 0.4) / (size.y * deep + 1e-3)));
     fitS = s;
     fitP.set(((x0 + x1) / 2 - w / 2) * u - mid.x * s, (h / 2 - (y0 + y1) / 2) * u - mid.y * s, -mid.z * s);
   };
