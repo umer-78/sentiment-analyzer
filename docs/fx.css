@@ -3,6 +3,9 @@
    Additive: pages keep their own layout, and reduced motion gets a still, fully visible page. */
 :root { --fx-2: #06b6d4; --fx-3: #f59e0b; --fx-ease: cubic-bezier(.16, 1, .3, 1); --fx-line: color-mix(in srgb, var(--text, #111) 11%, transparent); }
 body { isolation: isolate; }
+/* tilted cards waiting to reveal must not widen the page on phones */
+html { overflow-x: hidden; }
+@supports (overflow: clip) { html { overflow-x: clip; } }
 
 /* aurora: three slow, blurred colour fields and a dot grid fading down the page */
 .fx-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -240,3 +243,6 @@ body:has(input:focus, textarea:focus, select:focus, [contenteditable]:focus) .fx
 @media (prefers-reduced-motion: reduce) { :root[data-look] .fx-bg b { animation: none !important; } :root[data-look] .fx-reveal { transform: none; } }
 .fx-still .fx-bg b { animation-play-state: paused; }
 /* fx-look:end */
+/* on a phone the dock waits for the first scroll, so it never sits on the hero's buttons */
+@media (max-width: 760px) { @supports (animation-timeline: scroll()) { .fx-dock { animation: fx-dock-in linear both; animation-timeline: scroll(root); animation-range: 0 160px; } } }
+@keyframes fx-dock-in { from { translate: 0 calc(100% + 40px); } to { translate: 0 0; } }
